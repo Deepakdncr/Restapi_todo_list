@@ -4,7 +4,6 @@ from flask_jwt_extended import JWTManager, create_access_token, jwt_required, ge
 from flask_jwt_extended import create_access_token
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime, timedelta
-import uuid
 from functools import wraps
 
 from flask_jwt_extended.exceptions import NoAuthorizationError, InvalidHeaderError
@@ -57,7 +56,7 @@ class User(db.Model):
     is_active = db.Column(db.Boolean, default=True)
 
 class Todo(db.Model):
-    id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    id = db.Column(db.Integer, primary_key=True)  
     title = db.Column(db.String(200), nullable=False)
     description = db.Column(db.Text)
     completed = db.Column(db.Boolean, default=False)
@@ -182,7 +181,7 @@ def create_todo():
         db.session.commit()
 
         return jsonify({
-            "id": todo.id,
+            "id": todo.id,  
             "title": todo.title,
             "description": todo.description,
             "completed": todo.completed,
@@ -226,7 +225,7 @@ def get_todos():
         )
         
         todos_list = [{
-            "id": t.id,
+            "id": t.id,  
             "title": t.title,
             "description": t.description,
             "completed": t.completed,
@@ -252,7 +251,7 @@ def get_todos():
     except SQLAlchemyError:
         return jsonify({"error": "Failed to fetch todos"}), 500
 
-@app.route("/todos/<string:todo_id>", methods=["GET"])
+@app.route("/todos/<int:todo_id>", methods=["GET"])  
 @jwt_required()
 def get_todo(todo_id):
     try:
@@ -263,7 +262,7 @@ def get_todo(todo_id):
             return jsonify({"error": "Todo not found"}), 404
             
         return jsonify({
-            "id": todo.id,
+            "id": todo.id,  
             "title": todo.title,
             "description": todo.description,
             "completed": todo.completed,
@@ -277,7 +276,7 @@ def get_todo(todo_id):
     except SQLAlchemyError:
         return jsonify({"error": "Failed to fetch todo"}), 500
 
-@app.route("/todos/<string:todo_id>", methods=["PUT"])
+@app.route("/todos/<int:todo_id>", methods=["PUT"])  
 @jwt_required()
 @validate_json
 def update_todo(todo_id):
@@ -321,7 +320,7 @@ def update_todo(todo_id):
         return jsonify({
             "message": "Todo updated successfully",
             "todo": {
-                "id": todo.id,
+                "id": todo.id,  
                 "title": todo.title,
                 "description": todo.description,
                 "completed": todo.completed,
@@ -335,7 +334,7 @@ def update_todo(todo_id):
         db.session.rollback()
         return jsonify({"error": "Failed to update todo"}), 500
 
-@app.route("/todos/<string:todo_id>", methods=["DELETE"])
+@app.route("/todos/<int:todo_id>", methods=["DELETE"])  
 @jwt_required()
 def delete_todo(todo_id):
     try:
